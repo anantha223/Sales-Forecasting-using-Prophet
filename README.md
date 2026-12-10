@@ -1,121 +1,17 @@
-**📦 Sales Forecasting using Prophet**
-**📌 Overview**
+# Rossmann Store Sales Forecasting
 
-This project focuses on forecasting retail store sales using Prophet, a powerful time-series forecasting model. It analyzes historical sales data to predict future trends and helps businesses make data-driven decisions.
+## Overview
+This project forecasts aggregate daily sales using Rossmann store transaction history. The original notebook contains ARIMA, Prophet, and XGBoost experiments. The focused evaluation notebook provides a chronological holdout and a Prophet-versus-seasonal-baseline comparison.
 
-**🎯 Problem Statement**
+## Notebooks
+- [Original forecasting experiments](Sales%20Forecasting%20Using%20Probhet.ipynb)
+- [Validated Prophet workflow](Rossmann_Sales_Forecasting_Validated.ipynb) — merges store metadata, filters open stores, aggregates daily sales, uses a chronological 80/20 split, compares Prophet with a weekly seasonal-naive baseline, reports MAE/RMSE, and produces a 30-day forecast.
 
-Retail businesses need accurate demand forecasting to:
+## Dataset
+Download the Rossmann Store Sales competition files `train.csv` and `store.csv`; place both beside the notebook. The current workflow predicts total sales aggregated across open stores, not individual store sales.
 
-Avoid stockouts
-Reduce excess inventory
-Plan promotions effectively
+## Run
+Open the validated notebook in Jupyter or Colab. Install Prophet and the listed Python libraries, then run the cells in order.
 
-This project aims to:
-
-Predict future sales
-Capture seasonality and trends
-Improve operational efficiency
-**📊 Dataset**
-Rossmann Store Sales Dataset
-Files used:
-train.csv → Historical sales
-store.csv → Store metadata
-**🏗️ Project Architecture**
-Raw Data (train.csv + store.csv)
-        ↓
-Data Merging
-(Store + Sales Data)
-        ↓
-Data Preprocessing
-(Missing Values, Filtering Open Stores)
-        ↓
-Feature Engineering
-(Date → ds, Sales → y)
-        ↓
-Model Training
-(Prophet Model)
-        ↓
-Forecast Generation
-(Future Dates Prediction)
-        ↓
-Visualization
-(Trend, Seasonality, Forecast)
-**⚙️ Approach**
-1. Data Loading
-import pandas as pd
-
-train = pd.read_csv("train.csv")
-store = pd.read_csv("store.csv")
-
-**👉 Why?**
-Load sales + store metadata
-
-2. Data Merging
-df = pd.merge(train, store, on='Store')
-
-**👉 Why?**
-Combine store info with sales data
-
-3. Data Preprocessing
-df = df[df['Open'] == 1]
-df['Date'] = pd.to_datetime(df['Date'])
-
-**👉 Why?**
-
-Remove closed days
-Convert date format
-4. Prepare Prophet Format
-prophet_df = df[['Date', 'Sales']]
-prophet_df = prophet_df.rename(columns={
-    'Date': 'ds',
-    'Sales': 'y'
-})
-
-**👉 Why?**
-Prophet requires:
-
-ds → date
-y → target
-5. Model Training
-from prophet import Prophet
-
-model = Prophet()
-model.fit(prophet_df)
-
-**👉 Why Prophet?**
-
-Handles seasonality automatically
-Works well for business time series
-6. Future Prediction
-future = model.make_future_dataframe(periods=30)
-forecast = model.predict(future)
-
-**👉 Predict next 30 days**
-
-7. Visualization
-model.plot(forecast)
-model.plot_components(forecast)
-
-**👉 Shows:**
-
-Trend
-Weekly seasonality
-Yearly patterns
-**📈 Results**
-Successfully forecasted future sales trends
-Captured seasonality and demand patterns
-Provided insights for better planning
-**🚀 Features**
-Time-series forecasting using Prophet
-Automatic trend & seasonality detection
-Real-world retail dataset
-Visualization of forecast components
-**🛠️ Tech Stack**
-Python
-Pandas, NumPy
-Prophet
-Matplotlib
-▶️ How to Run
-pip install prophet pandas matplotlib
-python main.py
+## Limitations
+A single aggregate series does not capture store-level differences. A stronger production approach would backtest rolling time windows and forecast by store. Metrics are calculated at runtime and are not asserted in advance.
